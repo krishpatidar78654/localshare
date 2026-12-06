@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PublicShare — Local Network File Sharing</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+  <!-- Top Navigation -->
+  <nav class="navbar navbar-expand-lg sticky-top border-bottom ps-navbar">
+    <div class="container-xl gap-2">
+      <a class="navbar-brand d-flex align-items-center gap-2 fw-bold mb-0" href="/">
+        <span class="ps-logo-badge ps-logo-sm">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
+            <polyline points="16 6 12 2 8 6"></polyline>
+            <line x1="12" y1="2" x2="12" y2="15"></line>
+          </svg>
+        </span>
+        <span>PublicShare</span>
+        <span class="badge rounded-pill text-bg-success-subtle text-success-emphasis border border-success-subtle small fw-medium">LAN</span>
+      </a>
+
+      <!-- Search -->
+      <div class="flex-grow-1 mx-lg-3 order-3 order-lg-2 mt-2 mt-lg-0 w-100 w-lg-auto" style="max-width: 440px;">
+        <div class="input-group input-group-sm">
+          <span class="input-group-text bg-transparent border-end-0">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </span>
+          <input type="search" id="searchInput" class="form-control border-start-0" placeholder="Search files & folders...">
+          <button id="clearSearchBtn" class="btn btn-outline-secondary d-none" type="button" title="Clear search">&times;</button>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="d-flex align-items-center gap-2 order-2 order-lg-3 ms-auto">
+        <button class="btn btn-sm btn-outline-primary d-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#qrModal" title="Show QR Code">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+            <path d="M14 14h3v3h-3zM20 14v3h-3M14 20h6v-3"></path>
+          </svg>
+          <span class="d-none d-sm-inline">QR</span>
+        </button>
+
+        <button class="btn btn-sm btn-outline-secondary d-flex align-items-center gap-1 position-relative d-xl-none" data-bs-toggle="offcanvas" data-bs-target="#activityDrawer" title="Devices & Activity">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+          </svg>
+          <span id="mobileDeviceCount" class="badge rounded-pill text-bg-primary">0</span>
+        </button>
+
+        <button id="settingsBtn" class="btn btn-sm btn-outline-secondary d-none align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#settingsModal" title="Host Settings">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span class="d-none d-md-inline">Settings</span>
+        </button>
+
+        <button id="logoutBtn" class="btn btn-sm btn-outline-danger d-none" title="Lock Session">
+          Lock
+        </button>
+
+        <button id="themeToggle" class="btn btn-sm btn-outline-secondary" title="Toggle Dark/Light Mode">
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="container-xl py-3 py-md-4">
+    <div class="row g-4">
+      <!-- Primary Column -->
+      <div class="col-12 col-xl-8">
+        <!-- Quick Connection Card -->
+        <div class="card ps-card mb-3 border-0 shadow-sm">
+          <div class="card-body py-3 px-3 px-md-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div class="d-flex align-items-center gap-3">
+              <img id="miniQrImg" src="/api/qr" alt="QR" class="rounded border bg-white p-1 ps-mini-qr" data-bs-toggle="modal" data-bs-target="#qrModal" role="button">
+              <div>
+                <div class="small text-body-secondary">Scan QR or open on same Wi-Fi / Hotspot</div>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                  <code id="shareUrlText" class="fs-6 fw-semibold user-select-all">Loading...</code>
+                  <button id="copyUrlBtn" class="btn btn-sm btn-outline-primary py-0 px-2">Copy</button>
+                </div>
+                <div id="storageSummary" class="small text-body-secondary mt-1"></div>
+              </div>
+            </div>
+            <div class="text-end d-none d-sm-block">
+              <span id="pinStatusBadge" class="badge text-bg-secondary">Open Access</span>
+              <div id="thisDeviceLabel" class="small text-body-secondary mt-1"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Upload Dropzone -->
+        <div id="dropZone" class="card ps-dropzone mb-3 border-2 border-dashed text-center">
+          <div class="card-body py-4 px-3">
+            <input type="file" id="fileInput" class="d-none" multiple>
+            <div class="ps-upload-icon mx-auto mb-2">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+            </div>
+            <h2 class="h6 fw-semibold mb-1">Drag & drop files here or tap to upload</h2>
+            <p class="small text-body-secondary mb-3" id="uploadPolicyText">
+              Files are saved to <strong>Uploads</strong>
+            </p>
+            <div class="d-flex flex-wrap justify-content-center align-items-center gap-2">
+              <button type="button" id="browseUploadBtn" class="btn btn-primary btn-sm px-3 fw-medium">
+                Select Files
+              </button>
+              <div class="form-check form-switch mb-0 ms-2 small">
+                <input class="form-check-input" type="checkbox" id="uploadToCurrentToggle">
+                <label class="form-check-label text-body-secondary" for="uploadToCurrentToggle">
+                  Upload into current folder
+                </label>
+              </div>
+            </div>
+
+            <!-- Upload Progress -->
+            <div id="uploadProgressWrap" class="mt-3 d-none text-start">
+              <div class="d-flex justify-content-between small mb-1">
+                <span id="uploadProgressLabel" class="fw-medium">Uploading...</span>
+                <span id="uploadProgressPct">0%</span>
+              </div>
+              <div class="progress" style="height: 8px;">
+                <div id="uploadProgressBar" class="progress-bar progress-bar-striped progress-bar-animated" style="width: 0%"></div>
+              </div>
+            </div>
+            <div id="uploadAlert" class="mt-3 d-none text-start small"></div>
+          </div>
+        </div>
+
+        <!-- File Browser Card -->
+        <div class="card ps-card border-0 shadow-sm">
+          <div class="card-header bg-transparent border-bottom py-2 px-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <!-- Breadcrumbs -->
+            <nav aria-label="breadcrumb" class="mb-0">
+              <ol id="breadcrumbs" class="breadcrumb mb-0 small"></ol>
+            </nav>
+
+            <!-- Toolbar -->
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <button id="downloadZipBtn" class="btn btn-sm btn-success d-none" type="button">
+                Download ZIP (<span id="selectedCount">0</span>)
+              </button>
+              <button id="newFolderBtn" class="btn btn-sm btn-outline-secondary" type="button">
+                + Folder
+              </button>
+              <select id="sortSelect" class="form-select form-select-sm w-auto">
+                <option value="name">Sort: Name</option>
+                <option value="date">Sort: Newest</option>
+                <option value="size">Sort: Size</option>
+              </select>
+              <button id="refreshFilesBtn" class="btn btn-sm btn-outline-secondary" type="button" title="Refresh">
+                ↻
+              </button>
+            </div>
+          </div>
+
+          <div class="card-body p-0">
+            <div id="fileListContainer" class="list-group list-group-flush ps-file-list"></div>
+            <div id="emptyState" class="text-center py-5 px-3 d-none">
+              <p class="text-body-secondary mb-1 fw-medium">No files found here</p>
+              <p class="small text-body-secondary mb-0">Upload files above or create a folder to get started.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Desktop Sidebar: Connected Devices & Transfer History -->
+      <div class="col-xl-4 d-none d-xl-block">
+        <div class="card ps-card border-0 shadow-sm mb-3">
+          <div class="card-header bg-transparent d-flex justify-content-between align-items-center py-2 px-3">
+            <span class="fw-semibold small text-uppercase tracking-wide">Connected Devices</span>
+            <span id="desktopDeviceCount" class="badge rounded-pill text-bg-primary">0</span>
+          </div>
+          <div id="desktopDevicesList" class="list-group list-group-flush small"></div>
+        </div>
+
+        <div class="card ps-card border-0 shadow-sm">
+          <div class="card-header bg-transparent d-flex justify-content-between align-items-center py-2 px-3">
+            <span class="fw-semibold small text-uppercase tracking-wide">Transfer History</span>
+            <button id="clearHistoryBtn" class="btn btn-link btn-sm p-0 text-decoration-none d-none">Clear</button>
+          </div>
+          <div id="desktopHistoryList" class="list-group list-group-flush small ps-history-list"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Mobile Offcanvas Drawer for Devices & Transfer History -->
+  <div class="offcanvas offcanvas-end" tabindex="-1" id="activityDrawer">
+    <div class="offcanvas-header border-bottom">
+      <h5 class="offcanvas-title fs-6 fw-bold">Devices & Activity</h5>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body p-0">
+      <div class="p-3 border-bottom bg-body-tertiary fw-semibold small text-uppercase">Connected Devices</div>
+      <div id="mobileDevicesList" class="list-group list-group-flush small"></div>
+      <div class="p-3 border-top border-bottom bg-body-tertiary fw-semibold small text-uppercase">Transfer History</div>
+      <div id="mobileHistoryList" class="list-group list-group-flush small"></div>
+    </div>
+  </div>
+
+  <!-- QR Code Modal -->
+  <div class="modal fade" id="qrModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fs-6 fw-bold">Scan QR to Connect</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body text-center p-4">
+          <img id="modalQrImg" src="/api/qr" alt="QR Code" class="img-fluid rounded border bg-white p-2 mb-3" style="max-width: 260px;">
+          <div class="mb-3">
+            <code id="modalShareUrl" class="fs-5 fw-semibold user-select-all"></code>
+          </div>
+          <div class="mb-3 text-start">
+            <label for="ipSelect" class="form-label small text-body-secondary">Network Interface</label>
+            <div class="input-group input-group-sm">
+              <select id="ipSelect" class="form-select"></select>
+              <button id="refreshNetBtn" class="btn btn-outline-secondary" type="button">Detect IP</button>
+            </div>
+          </div>
+          <button id="modalCopyBtn" class="btn btn-primary w-100">Copy Share URL</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Preview Modal -->
+  <div class="modal fade" id="previewModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 id="previewTitle" class="modal-title fs-6 fw-bold text-truncate">Preview</h5>
+          <div class="d-flex align-items-center gap-2 ms-auto">
+            <a id="previewDownloadLink" href="#" class="btn btn-sm btn-primary">Download</a>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+        </div>
+        <div id="previewBody" class="modal-body text-center p-2 p-md-3 ps-preview-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Host Settings Modal -->
+  <div class="modal fade" id="settingsModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fs-6 fw-bold">Host Security & Sharing Settings</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="settingsForm">
+          <div class="modal-body">
+            <div id="settingsAlert" class="alert d-none small py-2"></div>
+            <div class="mb-3">
+              <label class="form-label small fw-medium" for="settingSharedDir">Shared Folder</label>
+              <input type="text" id="settingSharedDir" class="form-control form-control-sm" required>
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-sm-6">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <label class="form-label small fw-medium mb-0" for="settingPin">Access PIN</label>
+                  <div class="form-check form-switch mb-0">
+                    <input class="form-check-input" type="checkbox" id="settingPinEnabled">
+                    <label class="form-check-label small" for="settingPinEnabled">Require</label>
+                  </div>
+                </div>
+                <input type="text" id="settingPin" class="form-control form-control-sm" placeholder="e.g. 1234">
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label small fw-medium" for="settingTimeout">Session Timeout (minutes)</label>
+                <input type="number" id="settingTimeout" class="form-control form-control-sm" min="1" max="1440" value="15">
+              </div>
+            </div>
+            <div class="row g-2 mb-3">
+              <div class="col-sm-6">
+                <label class="form-label small fw-medium" for="settingMaxUpload">Max Upload Size</label>
+                <select id="settingMaxUpload" class="form-select form-select-sm">
+                  <option value="100">100 MB</option>
+                  <option value="500">500 MB</option>
+                  <option value="1024">1 GB</option>
+                  <option value="0">Unlimited</option>
+                </select>
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label small fw-medium" for="settingFilterMode">File Type Filter</label>
+                <select id="settingFilterMode" class="form-select form-select-sm">
+                  <option value="blocklist">Block Dangerous (.exe, .bat, .cmd)</option>
+                  <option value="allowlist">Allow Specific Types Only</option>
+                  <option value="all">Allow All File Types</option>
+                </select>
+              </div>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-medium" for="settingAllowedExts">Allowed Extensions (used in Allowlist mode)</label>
+              <input type="text" id="settingAllowedExts" class="form-control form-control-sm" placeholder="pdf, docx, jpg, png">
+            </div>
+            <div>
+              <label class="form-label small fw-medium" for="settingBlockedExts">Blocked Extensions (used in Blocklist mode)</label>
+              <input type="text" id="settingBlockedExts" class="form-control form-control-sm" placeholder="exe, bat, cmd, ps1">
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="submit" class="btn btn-sm btn-primary">Save Settings</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='vendor/socket.io.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

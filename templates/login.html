@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PublicShare — Enter Access PIN</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body class="ps-auth-body d-flex align-items-center justify-content-center min-vh-100 p-3">
+  <div class="card ps-auth-card shadow-lg border-0 w-100" style="max-width: 400px;">
+    <div class="card-body p-4 p-sm-5 text-center">
+      <div class="ps-logo-badge mx-auto mb-3">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+      <h1 class="h4 fw-bold mb-1">PublicShare</h1>
+      <p class="text-body-secondary small mb-4">Enter Access PIN to connect on this local network</p>
+
+      <div id="pinError" class="alert alert-danger py-2 small d-none" role="alert"></div>
+
+      <form id="pinForm" autocomplete="off">
+        <div class="mb-3">
+          <input
+            type="password"
+            id="pinInput"
+            class="form-control form-control-lg text-center fw-semibold ps-pin-input"
+            placeholder="Enter Access PIN"
+            inputmode="numeric"
+            autofocus
+            required
+          >
+        </div>
+        <button type="submit" id="pinSubmit" class="btn btn-primary btn-lg w-100 fw-semibold">
+          Unlock Files
+        </button>
+      </form>
+
+      <div class="mt-4 d-flex justify-content-between align-items-center small text-body-secondary">
+        <span>Offline LAN Transfer</span>
+        <button type="button" id="themeToggleAuth" class="btn btn-sm btn-outline-secondary">
+          Toggle Theme
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const savedTheme = localStorage.getItem("ps_theme") ||
+        (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-bs-theme", savedTheme);
+
+      document.getElementById("themeToggleAuth").addEventListener("click", () => {
+        const current = document.documentElement.getAttribute("data-bs-theme");
+        const next = current === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-bs-theme", next);
+        localStorage.setItem("ps_theme", next);
+      });
+
+      const form = document.getElementById("pinForm");
+      const input = document.getElementById("pinInput");
+      const errorBox = document.getElementById("pinError");
+      const submitBtn = document.getElementById("pinSubmit");
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        errorBox.classList.add("d-none");
+        submitBtn.disabled = true;
+        try {
+          const res = await fetch("/api/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ pin: input.value.trim() }),
+          });
+          const data = await res.json();
+          if (res.ok && data.authenticated) {
+            window.location.href = "/";
+          } else {
+            errorBox.textContent = data.error || "Invalid Access PIN.";
+            errorBox.classList.remove("d-none");
+            input.select();
+          }
+        } catch (err) {
+          errorBox.textContent = "Unable to reach server.";
+          errorBox.classList.remove("d-none");
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
