@@ -8,7 +8,7 @@ PublicShare is a lightweight, offline-first local network (LAN / Wi-Fi / Hotspot
 
 1. **Clone the repository**
    ```powershell
-   git clone <your-repo-url>
+   git clone https://github.com/krishpatidar78654/localshare
    cd local-send-custom
    ```
 2. **Run the one-command installer**
